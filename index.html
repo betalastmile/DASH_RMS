@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<script>(function(){try{var t=localStorage.getItem('temaBET');if(!t)t=(matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','light');}})();</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="app-version" content="DASH.1.0">
+<title>Dashboard de Movimientos - BET</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bk:#111;--lm:#93d502;--ld:#4d6b00;--ls:#f1f7de;--bg:#f1f2ee;--ln:#d9dccf;--tx:#151515;--mu:#5a5e52;--cd:#fff}
+[data-theme=dark]{--bg:#0d0e0b;--ln:#2c2f25;--tx:#ececE4;--mu:#a3a899;--cd:#181a14;--ls:#23290f}
+body{font-family:Inter,'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--tx);padding:1rem;font-size:14px}
+.w{max-width:1500px;margin:0 auto}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;background:linear-gradient(100deg,#111,#4d6b00);border-bottom:4px solid var(--lm);color:#fff;padding:1rem 1.5rem;border-radius:12px 12px 0 0}
+.hd h1{font-size:1.2rem;letter-spacing:.08em;text-transform:uppercase}.hd p{font-size:.72rem;opacity:.8;letter-spacing:.1em;text-transform:uppercase}
+button,select,input{font:inherit;color:var(--tx)}
+button{cursor:pointer;border:0;border-radius:8px;padding:.5rem .9rem;font-weight:700;font-size:.75rem;letter-spacing:.05em;text-transform:uppercase;background:linear-gradient(90deg,#111,#4d6b00);color:#fff;border-bottom:3px solid var(--lm)}
+button.g{background:var(--cd);color:var(--tx);border:1px solid var(--ln)}
+input,select{background:var(--cd);border:1px solid var(--ln);border-radius:8px;padding:.45rem .6rem}
+.card{background:var(--cd);border:1px solid var(--ln);border-radius:10px;padding:1rem;margin-top:1rem}
+.card h4{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;margin-bottom:.7rem;border-left:4px solid var(--lm);padding-left:.6rem}
+.card h4 small,.mu{color:var(--mu);font-weight:400}
+.src{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem}
+.src>div{display:flex;flex-direction:column;gap:.5rem}
+.fl{display:flex;gap:.6rem;flex-wrap:wrap;align-items:end}.fl label{display:flex;flex-direction:column;font-size:.65rem;font-weight:700;color:var(--mu);text-transform:uppercase;gap:.2rem}
+.tabs{display:flex;gap:.2rem;overflow-x:auto;border-bottom:2px solid var(--ln);margin-top:1rem}
+.tabs button{background:none;color:var(--mu);border:0;border-bottom:4px solid transparent;border-radius:0;padding:.7rem 1.1rem;white-space:nowrap}
+.tabs button.on{color:var(--tx);border-bottom-color:var(--lm);background:var(--ls)}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.7rem;margin-top:1rem}
+.kp div{background:var(--cd);border:1px solid var(--ln);border-left:4px solid var(--lm);border-radius:10px;padding:.7rem .9rem}
+.kp b{display:block;font-size:1.5rem}.kp span{font-size:.65rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mu)}
+.gr{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:1rem}
+.cv{height:240px;position:relative}
+.sc{max-height:330px;overflow:auto}
+.rw{display:grid;grid-template-columns:1fr auto 52px;gap:.1rem .6rem;padding:.35rem 0;border-bottom:1px solid var(--ln);font-size:.8rem}
+.rw em{font-style:normal;color:var(--mu);text-align:right}.rw .bar{grid-column:1/4}
+.bar{height:5px;background:var(--ln);border-radius:3px}.bar i{display:block;height:100%;background:var(--lm);border-radius:3px}
+.tw{overflow:auto;max-height:480px}
+table{border-collapse:collapse;width:100%;font-size:.78rem}
+th,td{padding:.45rem .6rem;border-bottom:1px solid var(--ln);text-align:right;white-space:nowrap}
+th:nth-child(2),td:nth-child(2){text-align:left}
+th{position:sticky;top:0;background:var(--cd);cursor:pointer;font-size:.65rem;text-transform:uppercase;letter-spacing:.05em;color:var(--mu)}
+tr.s td{background:var(--ls);font-weight:700}tbody tr{cursor:pointer}tbody tr:hover td{background:var(--ls)}
+.hm{display:grid;grid-template-columns:38px repeat(24,1fr);gap:2px;font-size:.62rem;text-align:center;overflow:auto;min-width:640px}
+.hm u{text-decoration:none;border-radius:3px;min-height:22px;line-height:22px;background:var(--ln)}.hm s{text-decoration:none;color:var(--mu)}.hm span{text-align:left;color:var(--mu);line-height:22px}
+.al{background:#fef9c3;border:1px solid #fde047;color:#854d0e;border-radius:8px;padding:.6rem .9rem;margin-top:.7rem;font-size:.8rem}
+.mx td:first-child{text-align:left}
+.ins{background:var(--ls);border-left:4px solid var(--lm);border-radius:8px;padding:.55rem .8rem;margin-top:.5rem;font-size:.82rem}
+.bad{color:#dc2626}
+.an table th,.an table td{text-align:right}.an table .l{text-align:left}.an th,.an tbody tr{cursor:default}
+.pdf .sc,.pdf .tw{max-height:none!important;overflow:visible!important}
+.pdf .sc .rw:nth-child(n+26),.pdf .tw tbody tr:nth-child(n+26){display:none}
+.pdf th{position:static}.pdf .hm{min-width:0}.pdf [style*="overflow:auto"]{overflow:visible!important}
+</style>
+</head>
+<body>
+<div class="w">
+<div class="hd"><div><h1>Dashboard de Movimientos</h1><p>Beta Last Mile · AP · Prenominista · Reclutador · Productividad</p></div>
+<div style="display:flex;gap:.5rem"><button class="g" onclick="tema()">🌓 Tema</button><button class="g" id="bsrc" onclick="cargar()">🔄 Actualizar</button></div></div>
+
+<div class="card" id="pan" style="margin-top:0;border-radius:0 0 10px 10px"><span id="msg" class="mu">Conectando con Google Sheets…</span></div>
+
+<div id="app" hidden>
+<div class="card"><div class="fl">
+ <label>Desde<input type="date" id="fd" onchange="R()"></label><label>Hasta<input type="date" id="fh" onchange="R()"></label>
+ <label>Módulo<select id="fm" onchange="R()"></select></label><label>Estatus / Mov.<select id="fe" onchange="R()"></select></label>
+ <label>Formato<select id="ff" onchange="R()"></select></label><label>Sucursal<select id="fs" onchange="R()"></select></label>
+ <button class="g" onclick="limpiar()">Limpiar</button><button class="pb" onclick="pdf(false)">📄 PDF · esta vista</button><button class="pb" onclick="pdf(true)">📄 PDF · todo el dashboard</button></div><div id="al"></div></div>
+<div class="tabs" id="tb"></div>
+<div id="v"></div>
+</div>
+</div>
+
+<script>
+const SCRIPT_URL='https://script.google.com/macros/s/AKfycbxHM3OA66Jbe7jAgf6KAXQRMci9ibP6zHr7IQ8gHHOyfHS_WFWdb8rGslcIhy645SOS/exec';
+const NA='(SIN DATO)',$=i=>document.getElementById(i),pad=n=>String(n).padStart(2,'0');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=s=>String(s==null?'':s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]+/g,' ').trim();
+const AL={fecha:['MARCA TEMPORAL','TIMESTAMP','FECHA Y HORA','FECHA DE REGISTRO','FECHA REGISTRO','FECHA CAPTURA','FECHA DE CAPTURA','FECHA'],ap:['AP'],pre:['PRENOMINISTA'],rec:['RECLUTADOR'],est:['TIPO DE MOVIMIENTO','ESTATUS','MOVIMIENTO'],fmt:['FORMATO'],suc:['SUCURSAL'],ub:['USUARIO BETA','USUARIOBETA'],rea:['REGISTRADOPOR','REGISTRADO POR','REALIZADO POR','QUIEN REALIZA','CAPTURISTA','CAPTURO','ACCESO USUARIO','ACCESOUSUARIO','USUARIO CAPTURA','USUARIO QUE REGISTRA']};
+const DIMS={ap:['AP','ap'],rea:['Quién realiza','rea'],pre:['Prenominista','pre'],rec:['Reclutador','rec']};
+const NOM={ap:'AP',rea:'Quién realiza',pre:'Prenominista',rec:'Reclutador',est:'Estatus',fmt:'Formato',suc:'Sucursal',mod:'Módulo'};
+const DIAS=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
+let ALL=[],DET={},TAB='res',SORT={},SEL={},XD={},CH={};
+const tema=()=>{const t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem('temaBET',t)}catch(e){}};
+const msg=t=>$('msg').textContent=t;
+const modName=s=>{const n=norm(s);return /HEAD|ALTA/.test(n)?'Headcount':/VAC/.test(n)?'Vacaciones':/BAJA/.test(n)?'Bajas':/INCAP/.test(n)?'Incapacidades':(String(s||'Otro').trim()||'Otro')};
+function parseF(v){if(v==null||v==='')return null;if(v instanceof Date)return isNaN(v)?null:v;
+ if(typeof v==='number'){if(v>20000&&v<80000){const d=new Date(Math.round((v-25569)*864e5));return new Date(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),d.getUTCHours(),d.getUTCMinutes(),d.getUTCSeconds())}return null}
+ const s=String(v).trim().replace(/^(\d{4}-\d{2}-\d{2}) (\d)/,'$1T$2'),m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})(?:[ ,T]+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([ap])?)?/i);
+ if(m){let y=+m[3],h=+(m[4]||0);if(y<100)y+=2000;const a=(m[7]||'').toLowerCase();if(a==='p'&&h<12)h+=12;if(a==='a'&&h===12)h=0;return new Date(y,+m[2]-1,+m[1],h,+(m[5]||0),+(m[6]||0))}
+ const d=new Date(s);return isNaN(d)?null:d}
+function mapRows(rows,hint){DET.sh=1;if(!rows||!rows.length)return[];const hs=Object.keys(rows[0]),nh={};hs.forEach(h=>nh[norm(h)]=h);const col={};
+ for(const k in AL){col[k]=null;for(const a of AL[k])if(nh[a]){col[k]=nh[a];break}}
+ if(!col.fecha){const h=hs.find(h=>/MARCA TEMPORAL|TIMESTAMP|FECHA Y HORA/.test(norm(h)));if(h)col.fecha=h}
+ if(col.rea)DET.rea=1;if(col.fecha)DET.fecha=1;const cm=nh['MODULO'];
+ return rows.map(r=>{const o={mod:modName(cm?r[cm]:hint),t:parseF(col.fecha?r[col.fecha]:null)};for(const k of['ap','pre','rec','est','fmt','suc','ub','rea'])o[k]=col[k]?(String(r[col[k]]==null?'':r[col[k]]).trim().toUpperCase()||NA):NA;return o})}
+async function cargar(auto){if(!auto){$('pan').hidden=false;msg('Consultando Google Sheets…')}
+ const ctl=new AbortController(),tmo=setTimeout(()=>ctl.abort(),90000);
+ try{const resp=await fetch(`${SCRIPT_URL}?action=getMovimientos&_t=${Date.now()}`,{cache:'no-store',signal:ctl.signal});clearTimeout(tmo);const txt=await resp.text();let r;try{r=JSON.parse(txt)}catch(_){throw new Error('El servidor no devolvió JSON (¿acceso no es "Cualquier persona" o implementación vieja?): '+txt.slice(0,120).replace(/\s+/g,' '))}
+ if(r.status!=='success')throw new Error(r.message||'Sin respuesta');
+ DET={};let a=[];for(const h of r.data)a=a.concat(mapRows(h.rows,h.modulo));setData(a)}
+ catch(e){clearTimeout(tmo);if(e.name==='AbortError')e.message='El Apps Script tardó más de 90 s (hojas muy pesadas o script lento)';if(!auto||$('app').hidden){$('pan').hidden=false;msg('No se pudo cargar: '+e.message+' · ¿Publicaste la nueva versión de Code_Dashboard.gs?')}}}
+function setData(a){ALL=a.filter(o=>o.t||o.ap!==NA||o.pre!==NA||o.rec!==NA);if(!ALL.length)return msg('No encontré movimientos (revisa encabezados AP, PRENOMINISTA, RECLUTADOR…)');
+ const f=(id,k,l)=>{const o=$(id).value,v=[...new Set(ALL.map(r=>r[k]))].sort();$(id).innerHTML=`<option value="">${l}</option>`+v.map(x=>`<option>${esc(x)}</option>`).join('');$(id).value=o};
+ f('fm','mod','Todos');f('fe','est','Todos');f('ff','fmt','Todos');f('fs','suc','Todas');$('pan').hidden=true;$('app').hidden=false;msg('');
+ $('tb').innerHTML=[['res','Resumen'],['pat','🔎 Análisis'],['ap','Por AP'],['rea','Quién realiza'],['pre','Prenominista'],['rec','Reclutador'],['glo','Estatus · Formato · Sucursal']].map(([k,l])=>`<button data-t="${k}" onclick="TAB='${k}';R()">${l}</button>`).join('');R()}
+function limpiar(){['fd','fh','fm','fe','ff','fs'].forEach(i=>$(i).value='');R()}
+function getD(){const d=$('fd').value?new Date($('fd').value+'T00:00:00'):null,h=$('fh').value?new Date($('fh').value+'T23:59:59'):null;
+ return ALL.filter(r=>(!d||(r.t&&r.t>=d))&&(!h||(r.t&&r.t<=h))&&(!$('fm').value||r.mod===$('fm').value)&&(!$('fe').value||r.est===$('fe').value)&&(!$('ff').value||r.fmt===$('ff').value)&&(!$('fs').value||r.suc===$('fs').value))}
+const grp=(a,f)=>{const m=new Map();for(const x of a){const k=f(x);(m.get(k)||m.set(k,[]).get(k)).push(x)}return m};
+const dk=t=>t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate());
+function stats(l){const hr=Array(24).fill(0),wd=Array(7).fill(0),dy=new Map(),dm=Array(31).fill(0),sl=new Set(),md={};let f=null,la=null;
+ for(const r of l){md[r.mod]=(md[r.mod]||0)+1;if(r.t){hr[r.t.getHours()]++;wd[(r.t.getDay()+6)%7]++;dy.set(dk(r.t),(dy.get(dk(r.t))||0)+1);dm[r.t.getDate()-1]++;sl.add(dk(r.t)+r.t.getHours());if(!f||r.t<f)f=r.t;if(!la||r.t>la)la=r.t}}
+ const mx=Math.max(...hr);let bw=0,bs=0;for(let h=0;h<22;h++){const s=hr[h]+hr[h+1]+hr[h+2];if(s>bw){bw=s;bs=h}}
+ return{n:l.length,hr,wd,dy,dm,days:dy.size,slots:sl.size,f,la,md,peak:mx?hr.indexOf(mx):null,win:bw?bs:null,winN:bw}}
+const hh=h=>h==null?'—':pad(h)+':00',win=h=>h==null?'—':pad(h)+'–'+pad(h+3)+'h',fdt=t=>t?`${pad(t.getDate())}/${pad(t.getMonth()+1)} ${pad(t.getHours())}:${pad(t.getMinutes())}`:'—';
+function ch(id,cfg){if(CH[id])CH[id].destroy();const c=$(id);if(c)CH[id]=new Chart(c,cfg)}
+const bar=(id,lb,d)=>ch(id,{type:'bar',data:{labels:lb,datasets:[{data:d,backgroundColor:'#93d502',borderRadius:4}]},options:{animation:false,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{precision:0}}}}});
+const HL=[...Array(24).keys()].map(h=>h+'h');
+function brk(l,k,t){const g=[...grp(l,r=>r[k])].map(([a,b])=>[a,b.length]).sort((a,b)=>b[1]-a[1]),m=g[0]?g[0][1]:1;
+ return`<div class="card"><h4>${t} <small>(${g.length})</small></h4><div class="sc">${g.map(([a,n])=>`<div class="rw"><span>${esc(a)}</span><b>${n}</b><em>${(n*100/l.length).toFixed(1)}%</em><div class="bar"><i style="width:${n*100/m}%"></i></div></div>`).join('')||'<p class="mu">Sin datos</p>'}</div></div>`}
+function mtx(l,rk,ck,t,max,mc){const cs=[...grp(l,r=>r[ck])].sort((a,b)=>b[1].length-a[1].length).slice(0,mc||8).map(x=>x[0]),rs=[...grp(l,r=>r[rk])].sort((a,b)=>b[1].length-a[1].length).slice(0,max);
+ return`<div class="card"><h4>${t}</h4><div class="tw"><table class="mx"><thead><tr><th></th><th>${NOM[rk]}</th>${cs.map(c=>`<th>${esc(c)}</th>`).join('')}<th>Total</th></tr></thead><tbody>${rs.map(([n,a])=>`<tr><td></td><td>${esc(n)}</td>${cs.map(c=>`<td>${a.filter(r=>r[ck]===c).length||''}</td>`).join('')}<td><b>${a.length}</b></td></tr>`).join('')}</tbody></table></div></div>`}
+function heat(l){const m=Array.from({length:7},()=>Array(24).fill(0));let mx=1;for(const r of l)if(r.t){const v=++m[(r.t.getDay()+6)%7][r.t.getHours()];if(v>mx)mx=v}
+ return`<div class="card"><h4>Mapa de calor · día de la semana × hora</h4><div style="overflow:auto"><div class="hm"><span></span>${HL.map(h=>`<s>${h}</s>`).join('')}${DIAS.map((d,i)=>`<span>${d}</span>`+m[i].map((v,h)=>`<u style="background:rgba(147,213,2,${v?(.15+.85*v/mx).toFixed(2):0})" title="${d} ${h}:00 → ${v}">${v||''}</u>`).join('')).join('')}</div></div></div>`}
+const kp=a=>`<div class="kp">${a.map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>`;
+function R(){document.querySelectorAll('#tb button').forEach(b=>b.classList.toggle('on',b.dataset.t===TAB));const l=getD(),s=stats(l);let w='';
+ const sinH=!l.some(r=>r.t&&(r.t.getHours()||r.t.getMinutes()));
+ if(!DET.fecha)w+='<div class="al">⚠️ No encontré columna de fecha/hora (MARCA TEMPORAL). Sin ella no hay análisis por hora ni por día.</div>';else if(sinH)w+='<div class="al">⚠️ Las fechas no traen hora: el análisis por hora no es confiable.</div>';
+ if(!DET.rea)w+='<div class="al">⚠️ No encontré la columna de quién realiza el movimiento (REGISTRADO POR / ACCESO USUARIO). No encontré la columna registradoPor en las hojas de movimientos.</div>';
+ $('al').innerHTML=w;
+ if(!l.length){$('v').innerHTML='<div class="card">Sin movimientos con esos filtros.</div>';return}
+ if(TAB==='res')return res(l,s);if(TAB==='pat')return pat(l,s);if(TAB==='glo')return glo(l);dim(TAB,l)}
+function res(l,s){const md=Object.entries(s.md).sort((a,b)=>b[1]-a[1]),dias=[...grp(l.filter(r=>r.t),r=>dk(r.t))].sort((a,b)=>a[0]<b[0]?-1:1);
+ $('v').innerHTML=kp([[l.length,'Movimientos'],...md.map(([k,v])=>[v,k]),[new Set(l.map(r=>r.ap)).size,'APs'],[new Set(l.map(r=>r.rea)).size,'Quién realiza'],[new Set(l.map(r=>r.pre)).size,'Prenoministas'],[new Set(l.map(r=>r.rec)).size,'Reclutadores'],[s.days?(l.length/s.days).toFixed(1):'—','Mov. por día activo'],[hh(s.peak),'Hora pico'],[win(s.win),'Ventana de mayor carga']])+
+ `<div class="gr"><div class="card"><h4>Movimientos por hora del día</h4><div class="cv"><canvas id="c1"></canvas></div></div><div class="card"><h4>Movimientos por día de la semana</h4><div class="cv"><canvas id="c2"></canvas></div></div></div>
+ <div class="card"><h4>Tendencia diaria</h4><div class="cv"><canvas id="c3"></canvas></div></div>`+heat(l)+
+ `<div class="gr">${brk(l,'ap','Movimientos por AP')}${brk(l,'rea','Movimientos por quién realiza')}${brk(l,'est','Por estatus / tipo de movimiento')}</div>`;
+ bar('c1',HL,s.hr);bar('c2',DIAS,s.wd);ch('c3',{type:'line',data:{labels:dias.map(d=>d[0]),datasets:[{data:dias.map(d=>d[1].length),borderColor:'#4d6b00',backgroundColor:'rgba(147,213,2,.25)',fill:true,tension:.3,pointRadius:2}]},options:{animation:false,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{precision:0}}}}})}
+function glo(l){$('v').innerHTML=`<div class="gr">${brk(l,'est','Por estatus / tipo de movimiento')}${brk(l,'fmt','Por formato')}${brk(l,'suc','Por sucursal')}</div>`+mtx(l,'fmt','est','Formato × Estatus',15)+mtx(l,'suc','est','Sucursal × Estatus',25)+mtx(l,'ap','est','AP × Estatus',20)+mtx(l,'pre','est','Prenominista × Estatus',20)+mtx(l,'rec','est','Reclutador × Estatus',20)}
+function srt(d,k){SORT[d]=SORT[d]===k?(SORT[d+'d']=-(SORT[d+'d']||-1),k):(SORT[d+'d']=-1,k);R()}
+function sel(d,n){SEL[d]=SEL[d]===n?null:n;R()}
+function dim(d,l){const[lab,k]=DIMS[d],g=[...grp(l,r=>r[k])].map(([n,a])=>({n,a,s:stats(a)})),sk=SORT[d]||'n',dr=SORT[d+'d']||-1;const xc=d==='rea'||d==='ap',ok=d==='rea'?'ap':'rea',tp=a=>[...grp(a,r=>r[ok])].map(([n,b])=>[n,b.length]).sort((x,y)=>y[1]-x[1]).slice(0,3).map(([n,c])=>esc(n)+' ('+c+')').join(' · ');
+ const F={n:o=>o.s.n,nm:o=>o.n,days:o=>o.s.days,avg:o=>o.s.n/(o.s.days||1),mph:o=>o.s.n/(o.s.slots||1)}[sk];g.sort((x,y)=>(F(x)>F(y)?1:F(x)<F(y)?-1:0)*dr);
+ const mx=Math.max(...g.map(o=>o.s.n)),th=(t,key)=>`<th onclick="srt('${d}','${key}')">${t}${sk===key?(dr<0?' ▼':' ▲'):''}</th>`;
+ const sl=SEL[d],L=sl?l.filter(r=>r[k]===sl):l,s=stats(L),xk=XD[d]||(d==='ap'?'rea':'ap'),xo=['est','fmt','suc','ap','rea','pre','rec','mod'].filter(x=>x!==k);
+ $('v').innerHTML=kp([[g.length,lab+' distintos'],[l.length,'Movimientos'],[(l.length/g.length).toFixed(1),'Promedio por '+lab.toLowerCase()],[g[0]?esc([...g].sort((a,b)=>b.s.n-a.s.n)[0].n):'—','Líder']])+
+ `<div class="card"><h4>Ranking por ${lab} <small>· clic en una fila para ver el detalle · clic en encabezado para ordenar</small></h4><div class="tw"><table><thead><tr><th>#</th>${th(lab,'nm')}${th('Total','n')}<th>%</th><th>Por módulo</th>${xc?`<th style="text-align:left">${d==='rea'?'Hizo movimientos a (AP)':'Quién se los realiza'}</th>`:''}${th('Días activos','days')}${th('Mov/día','avg')}${th('Mov/hora activa','mph')}<th>Hora pico</th><th>Ventana pico</th><th>Primer mov.</th><th>Último mov.</th><th style="width:110px"></th></tr></thead><tbody>
+ ${g.map((o,i)=>`<tr class="${sl===o.n?'s':''}" onclick="sel('${d}',this.dataset.n)" data-n="${esc(o.n)}"><td>${i+1}</td><td>${esc(o.n)}</td><td><b>${o.s.n}</b></td><td>${(o.s.n*100/l.length).toFixed(1)}%</td><td>${Object.entries(o.s.md).map(([k,v])=>k.slice(0,4)+' '+v).join(' · ')}</td>${xc?`<td style="text-align:left;white-space:normal;min-width:220px">${tp(o.a)}</td>`:''}<td>${o.s.days||'—'}</td><td>${o.s.days?(o.s.n/o.s.days).toFixed(1):'—'}</td><td>${o.s.slots?(o.s.n/o.s.slots).toFixed(1):'—'}</td><td>${hh(o.s.peak)}</td><td>${win(o.s.win)}</td><td>${fdt(o.s.f)}</td><td>${fdt(o.s.la)}</td><td><div class="bar"><i style="width:${o.s.n*100/mx}%"></i></div></td></tr>`).join('')}</tbody></table></div></div>${xc?mtx(l,k,ok,d==='rea'?'Quién realiza × AP · quién le hizo a quién':'AP × Quién realiza',40,12):''}
+ <h4 style="margin:1.2rem 0 0;font-size:.9rem">DETALLE · ${lab}: ${sl?esc(sl):'TODOS'}</h4>`+
+ kp([[s.n,'Movimientos'],[s.days||'—','Días activos'],[s.days?(s.n/s.days).toFixed(1):'—','Mov. por día'],[s.slots?(s.n/s.slots).toFixed(1):'—','Mov. por hora activa'],[hh(s.peak),'Hora pico'],[win(s.win),'Ventana de mayor carga ('+s.winN+' mov.)']])+
+ `<div class="gr"><div class="card"><h4>Horas en que más carga movimientos</h4><div class="cv"><canvas id="d1"></canvas></div></div><div class="card"><h4>Por día de la semana</h4><div class="cv"><canvas id="d2"></canvas></div></div></div>
+ <div class="gr">${brk(L,'est','Por estatus / tipo de movimiento')}${brk(L,'fmt','Por formato')}${brk(L,'suc','Por sucursal')}
+ <div><div class="fl" style="margin-top:1rem"><label>Cruzar con<select onchange="XD['${d}']=this.value;R()">${xo.map(x=>`<option value="${x}" ${x===xk?'selected':''}>${NOM[x]}</option>`).join('')}</select></label></div>${brk(L,xk,'Por '+NOM[xk].toLowerCase())}</div></div>`;
+ bar('d1',HL,s.hr);bar('d2',DIAS,s.wd)}
+const pc=(a,b)=>b?(a*100/b).toFixed(1)+'%':'—',mk=t=>t.getFullYear()+'-'+pad(t.getMonth()+1);
+const OP=x=>({animation:false,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{precision:0}}},...x});
+const tb=(h,lf,rows)=>`<div class="tw an"><table><thead><tr>${h.map((x,i)=>`<th${lf.includes(i)?' class="l"':''}>${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((x,i)=>`<td${lf.includes(i)?' class="l"':''}>${x}</td>`).join('')}</tr>`).join('')||`<tr><td class="l" colspan="${h.length}">Sin hallazgos</td></tr>`}</tbody></table></div>`;
+function dom(a,k){const m=new Map();for(const r of a)m.set(r[k],(m.get(r[k])||0)+1);return[...m].sort((x,y)=>y[1]-x[1])[0]||[NA,0]}
+function offH(l){const hz=l.some(r=>r.t&&(r.t.getHours()||r.t.getMinutes()));let nt=0,we=0,any=0;for(const r of l){if(!r.t)continue;const h=r.t.getHours(),d=r.t.getDay(),a=hz&&(h<8||h>=20),b=d===0||d===6;if(a)nt++;if(b)we++;if(a||b)any++}return{hz,nt,we,any}}
+function dups(l){return[...grp(l.filter(r=>r.ub!==NA&&r.t),r=>r.ub+'|'+r.mod+'|'+r.est+'|'+dk(r.t))].filter(([,a])=>a.length>1).map(([,a])=>({u:a[0].ub,m:a[0].mod,e:a[0].est,d:dk(a[0].t),c:a.length,w:[...new Set(a.map(r=>r.rea))].join(', ')})).sort((a,b)=>b.c-a.c)}
+function pat(l,s){
+ const ak=l.some(r=>r.rea!==NA)?'rea':'ap',lbp=ak==='rea'?'quienes realizan':'los AP',lb=ak==='rea'?'Quién realiza':'AP',ak2=ak==='rea'?'ap':'suc',lb2=ak==='rea'?'AP':'Sucursal',
+ g=[...grp(l,r=>r[ak])].filter(([n])=>n!==NA).map(([n,a])=>({n,a,s:stats(a)})),N=g.length;
+ if(QT)QR=ask(QT,l);
+ if(!N){$('v').innerHTML=qaCard()+'<div class="card">No hay datos de AP ni de quién realiza para analizar con estos filtros.</div>';return}
+ const so=[...g].sort((a,b)=>b.s.n-a.s.n),tp=Math.max(1,Math.ceil(N*.1)),tot=g.reduce((x,o)=>x+o.s.n,0)||1,tpN=so.slice(0,tp).reduce((x,o)=>x+o.s.n,0),
+ bkL=['1','2 a 5','6 a 20','21 a 50','51 o más'],bk=[0,0,0,0,0];for(const o of g){const n=o.s.n;bk[n===1?0:n<=5?1:n<=20?2:n<=50?3:4]++}
+ const of=offH(l),dp=dups(l),hz=of.hz,bu=[];
+ if(hz)for(const o of g){const m=new Map();for(const r of o.a)if(r.t){const k=dk(r.t)+' '+pad(r.t.getHours())+':00';m.set(k,(m.get(k)||0)+1)}for(const[k,c]of m)if(c>=10)bu.push([o.n,k,c])}bu.sort((a,b)=>b[2]-a[2]);
+ const dv=[...s.dy.values()],mu=dv.reduce((a,b)=>a+b,0)/(dv.length||1),sd=Math.sqrt(dv.reduce((a,b)=>a+(b-mu)**2,0)/(dv.length||1)),sp=[...s.dy].filter(([,c])=>c>mu+2*sd&&c>=3).sort((a,b)=>b[1]-a[1]).slice(0,8);
+ const af=g.filter(o=>o.s.n>=5).map(o=>({o,d:dom(o.a,ak2),m:dom(o.a,'mod')})).filter(x=>x.d[0]!==NA&&x.d[1]/x.o.s.n>=.7).sort((a,b)=>b.o.s.n-a.o.s.n);
+ const fm={};for(const o of g){const m=o.a.filter(r=>r.t).map(r=>mk(r.t)).sort();if(m.length)fm[o.n]=m[0]}
+ const ms=[...new Set(l.filter(r=>r.t).map(r=>mk(r.t)))].sort(),nw=ms.map(m=>g.filter(o=>fm[o.n]===m).length),rc=ms.map(m=>g.filter(o=>fm[o.n]<m&&o.a.some(r=>r.t&&mk(r.t)===m)).length),
+ mods=Object.keys(s.md).sort((a,b)=>s.md[b]-s.md[a]),PAL=['#93d502','#4d6b00','#c5e86c','#2f4000','#7aa800'];
+ const qa=s.dm.slice(0,15).reduce((a,b)=>a+b,0),qt=s.dm.reduce((a,b)=>a+b,0),wi=s.wd.indexOf(Math.max(...s.wd));
+ const now=new Date(),d7=new Date(now.getTime()-7*864e5),d14=new Date(now.getTime()-14*864e5),u7=l.filter(r=>r.t&&r.t>=d7).length,p7=l.filter(r=>r.t&&r.t>=d14&&r.t<d7).length;
+ const top=k=>{const d=[...grp(l,r=>r[k])].filter(([n])=>n!==NA).sort((a,b)=>b[1].length-a[1].length)[0];return d?esc(d[0])+' ('+d[1].length+')':null};
+ const sinR=DET.rea?l.filter(r=>r.rea===NA).length:0,sinF=l.filter(r=>!r.t).length,I=[];
+ I.push(`<b>Concentración:</b> el 10% de ${lbp} (${tp} de ${N}) concentra el ${pc(tpN,tot)} de los movimientos. Líder: ${esc(so[0].n)} con ${so[0].s.n}.`);
+ I.push(`<b>Mezcla por módulo:</b> ${Object.entries(s.md).sort((a,b)=>b[1]-a[1]).map(([k,v])=>esc(k)+' '+pc(v,l.length)).join(' · ')}.`);
+ const ld=[['ap','AP'],['rea','Quién realiza'],['pre','Prenominista'],['rec','Reclutador'],['suc','Sucursal'],['est','Estatus']].map(([k,t])=>top(k)?t+': '+top(k):null).filter(Boolean);
+ if(ld.length)I.push(`<b>Quién concentra más:</b> ${ld.join(' · ')}.`);
+ if(s.peak!=null)I.push(`<b>Carga:</b> hora pico ${hh(s.peak)}; ventana de 3 horas más cargada ${win(s.win)} (${s.winN} mov.); ${s.days?(l.length/s.days).toFixed(1):'—'} movimientos por día activo.`);
+ if(qt)I.push(`<b>Calendario:</b> el ${pc(qa,qt)} de los movimientos entra del día 1 al 15 del mes; el día de la semana más fuerte es ${DIAS[wi]} (${pc(s.wd[wi],qt)}).`);
+ if(u7||p7)I.push(`<b>Tendencia:</b> últimos 7 días ${u7} movimientos contra ${p7} en los 7 previos (${p7?((u7-p7)*100/p7>=0?'+':'')+((u7-p7)*100/p7).toFixed(0)+'%':'sin base de comparación'}).`);
+ if(of.any)I.push(`<b>Fuera de horario:</b> ${of.any} movimientos (${pc(of.any,l.length)}) fuera de lunes a viernes 8:00–20:00${hz?` (${of.nt} por hora, ${of.we} en sábado o domingo)`:''}.`);
+ if(bu.length)I.push(`<b>Ráfagas:</b> ${bu.length} casos de ${ak==='rea'?'una persona':'un AP'} con 10+ movimientos en una misma hora (máx. ${bu[0][2]}, ${esc(bu[0][0])}).`);
+ if(dp.length)I.push(`<b>Posibles duplicados:</b> ${dp.length} combinaciones con el mismo usuario Beta, módulo, tipo y día repetidas (máx. ${dp[0].c} veces).`);
+ if(af.length)I.push(`<b>Afinidad:</b> ${af.length} de ${lbp} con 5+ movimientos concentran al menos 70% en un mismo ${lb2.toLowerCase()}.`);
+ if(sp.length)I.push(`<b>Picos inusuales:</b> ${sp.length} días con carga muy por arriba del promedio (${mu.toFixed(1)} por día); el mayor fue ${sp[0][0]} con ${sp[0][1]}.`);
+ if(sinR||sinF)I.push(`<b>Calidad de datos:</b> ${sinR?sinR+' movimientos sin dato de quién realiza':''}${sinR&&sinF?' y ':''}${sinF?sinF+' sin fecha válida':''}.`);
+ $('v').innerHTML=qaCard()+`<div class="card"><h4>Hallazgos automáticos <small>· con los filtros actuales</small></h4>${I.map(x=>`<div class="ins">${x}</div>`).join('')}</div>`+
+ kp([[N,lb+' distintos'],[pc(tpN,tot),'Aporta el top 10%'],[s.days?(l.length/s.days).toFixed(1):'—','Mov. por día activo'],[pc(of.any,l.length),'Fuera de horario'],[bu.length,'Ráfagas (10+ en una hora)'],[dp.length,'Posibles duplicados'],[u7+' vs '+p7,'Últimos 7 días vs 7 previos']])+
+ `<div class="gr"><div class="card"><h4>${lb} según cuántos movimientos realiza</h4><div class="cv"><canvas id="p1"></canvas></div></div><div class="card"><h4>Volumen vs días activos <small>· cada punto es ${ak==='rea'?'una persona':'un AP'}</small></h4><div class="cv"><canvas id="p2"></canvas></div></div><div class="card"><h4>Movimientos por módulo y mes</h4><div class="cv"><canvas id="p3"></canvas></div></div><div class="card"><h4>Movimientos por día del mes <small>· ¿efecto quincena?</small></h4><div class="cv"><canvas id="p4"></canvas></div></div></div>`+
+ `<div class="card"><h4>Nuevos vs recurrentes por mes <small>· ${lb.toLowerCase()} · nuevo = 1ª vez en el periodo visible</small></h4><div class="cv"><canvas id="p5"></canvas></div></div>`+heat(l)+
+ `<div class="card"><h4>Productividad · ${lb} <small>· top 25 por volumen</small></h4>${tb([lb,'Movimientos','%','Días activos','Mov/día','Mov/hora activa','Hora pico','Módulo principal'],[0,7],so.slice(0,25).map(o=>{const d=dom(o.a,'mod');return[esc(o.n),'<b>'+o.s.n+'</b>',pc(o.s.n,l.length),o.s.days||'—',o.s.days?(o.s.n/o.s.days).toFixed(1):'—',o.s.slots?(o.s.n/o.s.slots).toFixed(1):'—',hh(o.s.peak),esc(d[0])+' ('+d[1]+')']}))}</div>`+
+ `<div class="card"><h4>Afinidad · ${lb.toLowerCase()} que concentra ${lb2.toLowerCase()} <small>(≥70%, mín. 5 movimientos)</small></h4>${tb([lb,'Movimientos',lb2+' dominante','Módulo principal'],[0,2,3],af.slice(0,25).map(x=>[esc(x.o.n),'<b>'+x.o.s.n+'</b>',esc(x.d[0])+' ('+x.d[1]+')',esc(x.m[0])+' ('+x.m[1]+')']))}</div>`+
+ `<div class="gr"><div class="card"><h4>Ráfagas · 10+ movimientos en una misma hora</h4>${hz?tb([lb,'Día y hora','Movimientos'],[0,1],bu.slice(0,15).map(b=>[esc(b[0]),b[1],'<b>'+b[2]+'</b>'])):'<p class="mu">Las fechas no traen hora.</p>'}</div><div class="card"><h4>Días con pico inusual <small>(promedio ${mu.toFixed(1)}/día)</small></h4>${tb(['Día','Movimientos'],[0],sp.map(d=>[d[0],'<b>'+d[1]+'</b>']))}</div></div>`+
+ `<div class="card"><h4>Posibles duplicados <small>· mismo usuario Beta, módulo, tipo y día</small></h4>${tb(['Usuario Beta','Módulo','Tipo de movimiento','Día','Veces','Quién realizó'],[0,1,2,5],dp.slice(0,20).map(d=>[esc(d.u),esc(d.m),esc(d.e),d.d,'<b class="bad">'+d.c+'</b>',esc(d.w)]))}</div>`+
+ mtx(l,'ap','mod','AP × Módulo (dónde se concentran los movimientos)',20,6)+mtx(l,'suc','mod','Sucursal × Módulo',25,6);
+ bar('p1',bkL,bk);
+ ch('p2',{type:'scatter',data:{datasets:[{data:g.map(o=>({x:o.s.days,y:o.s.n})),backgroundColor:'#4d6b00'}]},options:OP({scales:{x:{title:{display:true,text:'Días activos'},ticks:{precision:0}},y:{title:{display:true,text:'Movimientos'},beginAtZero:true}},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>g[c.dataIndex].n+': '+c.raw.y+' mov · '+c.raw.x+' días'}}}})});
+ ch('p3',{type:'bar',data:{labels:ms,datasets:mods.map((m,i)=>({label:m,data:ms.map(x=>l.filter(r=>r.mod===m&&r.t&&mk(r.t)===x).length),backgroundColor:PAL[i%PAL.length]}))},options:OP({plugins:{legend:{display:true}},scales:{x:{stacked:true},y:{stacked:true,beginAtZero:true,ticks:{precision:0}}}})});
+ bar('p4',s.dm.map((_,i)=>i+1),s.dm);
+ ch('p5',{type:'bar',data:{labels:ms,datasets:[{label:'Nuevos',data:nw,backgroundColor:'#93d502'},{label:'Recurrentes',data:rc,backgroundColor:'#4d6b00'}]},options:OP({plugins:{legend:{display:true}},scales:{x:{stacked:true},y:{stacked:true,beginAtZero:true,ticks:{precision:0}}}})})}
+let QT='',QR='';
+const QS=['¿Quién realiza más movimientos?','¿Qué AP tiene más movimientos?','¿Qué módulo tiene más movimientos?','¿Qué sucursal tiene más movimientos?','¿Qué reclutador tiene más movimientos?','¿Qué prenominista tiene más movimientos?','¿Qué día de la semana hay más carga?','¿A qué hora se registran más movimientos?','¿Cuántas bajas hay?','¿Cuántos movimientos hay de vacaciones?','¿Hay posibles duplicados?','¿Cuántos movimientos fueron fuera de horario?','¿Cuántos movimientos hubo en los últimos 7 días?'];
+function qaCard(){return`<div class="card"><h4>Pregúntale a los datos <small>· responde con los filtros actuales</small></h4><div class="fl"><input id="qi" style="flex:1;min-width:260px" placeholder="Ej: ¿Quién realiza más movimientos?" value="${esc(QT)}" onkeydown="if(event.key==='Enter')qa()"><button onclick="qa()">Preguntar</button></div><div style="margin-top:.6rem;display:flex;gap:.4rem;flex-wrap:wrap">${QS.map(x=>`<button class="g" style="text-transform:none;font-weight:500" onclick="document.getElementById('qi').value=this.textContent;qa()">${esc(x)}</button>`).join('')}</div><div id="qo">${QR}</div></div>`}
+function qa(){const q=document.getElementById('qi').value.trim(),o=document.getElementById('qo');QT=q;if(!q){QR='';o.innerHTML='';return}QR=ask(q,getD());o.innerHTML=QR}
+function ask(q,l0){const A=h=>`<div class="ins">${h}</div>`;if(!l0.length)return A('No hay movimientos con los filtros actuales.');
+ const N=' '+norm(q)+' ',has=(...w)=>w.some(x=>N.includes(x)),lst=r=>'<ol style="margin:.3rem 0 0 1.2rem">'+r.map(x=>'<li>'+x+'</li>').join('')+'</ol>',
+ MM=has('HEADCOUNT',' ALTAS ')?'Headcount':has('VACACION')?'Vacaciones':has(' BAJAS ',' DE BAJA ')?'Bajas':has('INCAPACID')?'Incapacidades':null,
+ l=MM?l0.filter(r=>r.mod===MM):l0,tg=MM?' en '+MM:'';
+ if(!l.length)return A('No hay movimientos de '+MM+' con los filtros actuales.');
+ const s=stats(l),m=N.match(/\b(\d{1,2})\b/),pl=has(' QUIENES ',' CUALES ',' TOP ',' RANKING '),k=m?+m[1]:(pl?5:1),sg=has(' MENOS ',' MENOR ',' PEOR ')?-1:1,w=sg>0?'más':'menos',
+ fr=(n,a)=>{const x=stats(a),d=dom(a,'mod');return`${esc(n)} — ${x.n} movimientos (${pc(x.n,l.length)}), ${x.days} días activos, módulo principal: ${esc(d[0])}`},
+ RL=[['rea','Quién realiza'],['ap','AP'],['pre','Prenominista'],['rec','Reclutador']],names=new Set();
+ for(const[kk]of RL)for(const r of l)if(r[kk]!==NA)names.add(r[kk]);
+ const nm=[...names].filter(n=>{const t=norm(n).split(' ').filter(x=>x.length>2);return t.length&&t.every(x=>N.includes(' '+x+' '))}).sort((a,b)=>b.length-a.length)[0];
+ if(nm){const roles=RL.map(([kk,lab])=>[lab,l.filter(r=>r[kk]===nm)]).filter(x=>x[1].length),a=[...new Set(roles.flatMap(x=>x[1]))],x=stats(a);
+  return A(`<b>${esc(nm)}</b>${tg}: `+roles.map(([lab,b])=>`${b.length} como ${lab}`).join(' · ')+`. Días activos: ${x.days}; hora pico: ${hh(x.peak)}; ventana pico: ${win(x.win)}; primer mov. ${fdt(x.f)}, último ${fdt(x.la)}.<div class="mu">Por módulo: ${Object.entries(x.md).map(([mn,mv])=>esc(mn)+' '+mv).join(' · ')}</div>`+lst([...a].sort((p,z)=>(z.t||0)-(p.t||0)).slice(0,8).map(r=>`${fdt(r.t)} · ${esc(r.mod)} · ${esc(r.est)} · AP ${esc(r.ap)} · ${esc(r.suc)}`)))}
+ if(has('DUPLIC','REPETID')){const d=dups(l);return A(d.length?`<b>${d.length}</b> combinaciones se repiten (mismo usuario Beta, módulo, tipo y día):`+lst(d.slice(0,5).map(x=>`${esc(x.u)} — ${esc(x.m)} · ${esc(x.e)} · ${x.d}: ${x.c} veces (${esc(x.w)})`)):'No encontré posibles duplicados.')}
+ if(has('FUERA DE HORARIO','NOCTURN','FIN DE SEMANA','MADRUGADA')){const o=offH(l);return A(`<b>${o.any}</b> movimientos (${pc(o.any,l.length)}) fuera de lunes a viernes 8:00–20:00${o.hz?`: ${o.nt} por hora y ${o.we} en sábado o domingo`:` (${o.we} en sábado o domingo; las fechas no traen hora)`}.`)}
+ if(has('ULTIMOS','ULTIMA SEMANA','RECIENTE','ESTA SEMANA','7 DIAS')){const d=new Date();d.setDate(d.getDate()-7);const r=l.filter(x=>x.t&&x.t>=d),rf=[...grp(r,x=>x.rea)].filter(([n])=>n!==NA).sort((a,b)=>b[1].length-a[1].length).slice(0,3);return A(`En los últimos 7 días hay <b>${r.length}</b> movimientos${tg}.`+(rf.length?' Quienes más realizaron: '+rf.map(([n,a])=>esc(n)+' ('+a.length+')').join(', ')+'.':''))}
+ const DK=has('PRENOMINISTA')?['pre','Prenominista']:has('RECLUTADOR')?['rec','Reclutador']:has('SUCURSAL')?['suc','Sucursal']:has('FORMATO')?['fmt','Formato']:has(' MODULO ',' MODULOS ')?['mod','Módulo']:has('ESTATUS',' TIPO DE MOV')?['est','Estatus / tipo de movimiento']:has('REALIZA','CAPTURA','REGISTRADO POR','QUIEN REGISTRA')?['rea','Quién realiza']:has(' AP ',' APS ')?['ap','AP']:has(' QUIEN ',' PERSONA ')?['rea','Quién realiza']:null;
+ if(DK){const[kk,lab]=DK,pr=has('PRODUCTIV','POR HORA','EFICIEN','RAPID'),d=[...grp(l,r=>r[kk])].filter(([n])=>n!==NA).map(([n,a])=>({n,a,s:stats(a)})),f=pr?o=>o.s.n/(o.s.slots||1):o=>o.s.n,pool=pr?d.filter(o=>o.s.n>=5):d,a=[...pool].sort((x,y)=>sg*(f(y)-f(x))).slice(0,k);
+  if(!a.length)return A('No hay datos suficientes para '+lab.toLowerCase()+(pr?' (mínimo 5 movimientos)':'')+'.');const ties=d.filter(o=>f(o)===f(a[0])).length;
+  return A(`<b>${lab} con ${w} ${pr?'movimientos por hora activa (mín. 5 movimientos)':'movimientos'}${tg}:</b>`+lst(a.map(o=>fr(o.n,o.a)+(pr?` · ${(o.s.n/(o.s.slots||1)).toFixed(1)} mov/hora activa`:'')))+(k===1&&ties>1?`<div class="mu">Hay empate: ${ties} con ${f(a[0])}.</div>`:''))}
+ if(has(' HORA ',' HORAS '))return A(s.peak==null?'Las fechas no traen hora.':`La hora con más movimientos${tg} es <b>${hh(s.peak)}</b> (${s.hr[s.peak]} movimientos). La ventana de 3 horas más cargada es <b>${win(s.win)}</b> (${s.winN}).`);
+ if(has(' MES ',' MESES ')){const ms=[...grp(l.filter(r=>r.t),r=>mk(r.t))].sort((a,b)=>sg*(b[1].length-a[1].length)).slice(0,3);return A(`Meses con ${w} movimientos${tg}:`+lst(ms.map(([x,a])=>x+' — '+a.length)))}
+ if(has(' DIA ',' DIAS ','SEMANA','QUINCENA')){const i=s.wd.indexOf(Math.max(...s.wd)),dd=[...s.dy].sort((a,b)=>b[1]-a[1])[0],q1=s.dm.slice(0,15).reduce((a,b)=>a+b,0),tt=s.dm.reduce((a,b)=>a+b,0);return A(`El día de la semana con más movimientos${tg} es <b>${['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'][i]}</b> (${s.wd[i]}, ${pc(s.wd[i],tt)}).`+(dd?` La fecha más fuerte fue ${dd[0]} con ${dd[1]}.`:'')+` Del día 1 al 15 del mes entra el ${pc(q1,tt)}.`)}
+ if(MM||has('CUANTOS','CUANTAS','TOTAL','PROMEDIO','RESUMEN')){const u=k2=>new Set(l.map(r=>r[k2]).filter(x=>x!==NA)).size;return A(`<b>${l.length}</b> movimientos${tg}: ${u('ap')} AP, ${u('rea')} personas que realizan, ${u('pre')} prenoministas y ${u('rec')} reclutadores; ${s.days?(l.length/s.days).toFixed(1):'—'} por día activo.`+`<div class="mu">Por módulo: ${Object.entries(s.md).sort((a,b)=>b[1]-a[1]).map(([mn,mv])=>esc(mn)+' '+mv).join(' · ')}</div>`)}
+ return A('No entendí la pregunta. Prueba con: "¿quién realiza más movimientos?", "¿qué AP tiene más bajas?", "¿qué día hay más carga?", "¿hay duplicados?" o escribe el nombre de una persona.')}
+const NT={res:'Resumen',pat:'Análisis',ap:'Por AP',rea:'Quién realiza',pre:'Prenominista',rec:'Reclutador',glo:'Estatus · Formato · Sucursal'};
+async function pdf(todas){const bs=document.querySelectorAll('.pb'),btn=bs[todas?1:0],tx=btn.textContent,tab0=TAB,th0=document.documentElement.dataset.theme;bs.forEach(b=>b.disabled=true);
+ try{const{jsPDF}=window.jspdf,doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'}),M=10,W=277,UH=190;
+ document.documentElement.dataset.theme='light';document.body.classList.add('pdf');let first=true;
+ for(const t of(todas?['res','pat','ap','rea','pre','rec','glo']:[tab0])){TAB=t;R();btn.textContent='Generando… '+NT[t];await new Promise(r=>setTimeout(r,200));
+  if(!first)doc.addPage();first=false;
+  const l=getD(),f=[$('fd').value&&'Desde '+$('fd').value,$('fh').value&&'Hasta '+$('fh').value,$('fm').value&&'Módulo: '+$('fm').value,$('fe').value&&'Estatus: '+$('fe').value,$('ff').value&&'Formato: '+$('ff').value,$('fs').value&&'Sucursal: '+$('fs').value].filter(Boolean).join(' · ')||'Sin filtros';
+  doc.setFont('helvetica','bold');doc.setFontSize(15);doc.text('Dashboard de Movimientos · '+NT[t],M,14);
+  doc.setFont('helvetica','normal');doc.setFontSize(8);doc.text(f+' · '+l.length+' movimientos · Generado '+new Date().toLocaleString('es-MX'),M,19);
+  let y=24;const v=$('v'),k=W/v.clientWidth;
+  const put=(cv,h)=>{if(y+h>200){doc.addPage();y=M}doc.addImage(cv.toDataURL('image/jpeg',.92),'JPEG',M,y,Math.min(W,cv.width/1.6*k),h);y+=h+3};
+  for(const el of[...v.children]){if(!el.offsetHeight)continue;const c=await html2canvas(el,{scale:1.6,backgroundColor:'#ffffff',logging:false}),h=el.offsetHeight*k;
+   if(h<=UH)put(c,h);else{const sh=Math.floor(c.height*UH/h);for(let o=0;o<c.height;o+=sh){const hh=Math.min(sh,c.height-o),q=document.createElement('canvas');q.width=c.width;q.height=hh;q.getContext('2d').drawImage(c,0,o,c.width,hh,0,0,c.width,hh);put(q,hh*h/c.height)}}}}
+ doc.save('dashboard_movimientos_'+new Date().toISOString().slice(0,10)+'.pdf')}
+ catch(e){alert('No se pudo generar el PDF: '+e.message)}
+ finally{document.body.classList.remove('pdf');document.documentElement.dataset.theme=th0;TAB=tab0;R();btn.textContent=tx;bs.forEach(b=>b.disabled=false)}}
+cargar();setInterval(()=>{if(!document.hidden)cargar(true)},300000);
+</script>
+</body>
+</html>
