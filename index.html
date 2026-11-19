@@ -99,7 +99,7 @@ function mapRows(rows,hint){DET.sh=1;if(!rows||!rows.length)return[];const hs=Ob
  if(!col.fecha){const h=hs.find(h=>/MARCA TEMPORAL|TIMESTAMP|FECHA Y HORA/.test(norm(h)));if(h)col.fecha=h}
  if(col.rea)DET.rea=1;if(col.fecha)DET.fecha=1;const cm=nh['MODULO'];
  return rows.map(r=>{const o={mod:modName(cm?r[cm]:hint),t:parseF(col.fecha?r[col.fecha]:null)};for(const k of['ap','pre','rec','est','fmt','suc','ub','rea'])o[k]=col[k]?(String(r[col[k]]==null?'':r[col[k]]).trim().toUpperCase()||NA):NA;return o})}
-async function cargar(auto){if(!auto){$('pan').hidden=false;msg('Consultando Google Sheets…')}
+async function cargar(auto){if(!auto){$('pan').hidden=false;msg('Consultando…')}
  const ctl=new AbortController(),tmo=setTimeout(()=>ctl.abort(),90000);
  try{const resp=await fetch(`${SCRIPT_URL}?action=getMovimientos&_t=${Date.now()}`,{cache:'no-store',signal:ctl.signal});clearTimeout(tmo);const txt=await resp.text();let r;try{r=JSON.parse(txt)}catch(_){throw new Error('El servidor no devolvió JSON (¿acceso no es "Cualquier persona" o implementación vieja?): '+txt.slice(0,120).replace(/\s+/g,' '))}
  if(r.status!=='success')throw new Error(r.message||'Sin respuesta');
